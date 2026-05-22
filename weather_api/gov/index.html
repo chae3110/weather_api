@@ -10,10 +10,24 @@
       integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
       crossorigin="anonymous"
     />
+    <link rel="stylesheet" href="css/datepicker.material.css" />
+    <script src="datepicker.js"></script>
+    <style>
+      .alert{
+        display:none;
+      }
+      .alert.active{
+        display:block;
+      }
+    </style>
   </head>
   <body>
     <div class="container">
       <h1>초단기 예보</h1>
+      <form action="" id="dateForm">
+        <input type="text" id="datepicker" />
+        <button>조회</button>
+      </form>
       <table class="table table-hover">
         <thead>
           <tr>
@@ -25,42 +39,93 @@
         </thead>
         <tbody id="target">
           <!-- <tr>
-            <th scope="row">1</th>
-            <td>Mark</td>
-            <td>Otto</td>
-            <td>@mdo</td>
+            <td colspan="4">조회중입니다.</td>
           </tr> -->
         </tbody>
       </table>
+      <div class="alert alert-primary" role="alert">A simple primary alert—check it out!</div>
     </div>
     <script>
+      const dateForm = document.querySelector("#dateForm");
+      const datePicker = document.querySelector("#datepicker");
       const target = document.querySelector("#target");
-      fetch(
-        "https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/getVilageFcst?serviceKey=6311185d010cdbbbf502155266ea8919e318feff479c3bb255aaa5da51bcb609&pageNo=1&numOfRows=1000&dataType=JSON&base_date=20260522&base_time=0500&nx=55&ny=127",
-      )
-        .then((res) => {
-          return res.json();
-          console.log(res);
-        })
-        .then((result) => {
-          let data = result.response.body.items.item;
-          console.log(data);
-          let t1hArr = data.filter((d) => d.category === "TMP");
-          let rehArr = data.filter((d) => d.category === "REH");
-          console.log(t1hArr);
-          let tableData = "";
-          t1hArr.forEach((data, idx) => {
-            // 데이터가 없으면 - 
-            let rehData = rehArr[idx]?.fcstValue || '-';
-            tableData += `<tr>
-              <th scope=""row>${data.baseDate}</th>
-              <td>${data.fcstTime}</td>
-              <td>${data.fcstValue}</td>
-              <td>${rehData}</td>
-            </tr>`;
+      let datepicker = new Datepicker("#datepicker", {
+        // 10 days in the past
+        min: (() => {
+          let date = new Date();
+          date.setDate(date.getDate() - 2);
+          return date;
+        })(),
+
+        // 10 days in the future
+        max: (() => {
+          var date = new Date();
+          date.setDate(date.getDate());
+          return date;
+        })(),
+      });
+      dateForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        console.log(datePicker.value); // 2026. 5. 22 -> 20260522
+        let formatDate = datePicker.value
+          .replace(/\./g, "") // .만 제거
+          .trim() // 앞 뒤 공백 제거
+          .split(/\s+/) // 공백을 단서로 배열 변환
+          .map((v, i) => (i === 0 ? v : String(v).padStart(2, "0"))) // [2026.05.22]
+          .join(""); // 20260522
+        target.innerHTML = 
+          `<tr>
+            <td colspan="4">조회중입니다.</td>
+          </tr>`;
+        console.log(formatDate); // 20260522
+        inqueryShortTermWeather(formatDate);
+      });
+      function inqueryShortTermWeather(date) {
+        fetch(
+          `https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/getVilageFcst?serviceKey=6311185d010cdbbbf502155266ea8919e318feff479c3bb255aaa5da51bcb609&pageNo=1&numOfRows=1000&dataType=JSON&base_date=${date}&base_time=0500&nx=55&ny=127`,
+        )
+          .then((res) => {
+            console.log(res);
+            if (!res.ok) {
+              throw new Error("서버에 문제가 있습니다. 잠시후 다시 시도해주세요.");
+            }
+            return res.json();
+          })
+          .then((result) => {
+            let data = result.response?.body?.items?.item;
+            console.log(data);
+            if (!data || data.length === 0) {
+              throw new Error("조회 결과가 없습니다.");
+            }
+            let t1hArr = data.filter((d) => d.category === "TMP");
+            let rehArr = data.filter((d) => d.category === "REH");
+            console.log(t1hArr);
+            let tableData = "";
+            t1hArr.forEach((data, idx) => {
+              // 데이터가 없으면 -
+              let rehData = rehArr[idx]?.fcstValue || "-";
+              tableData += `<tr>
+                <th scope=""row>${data.baseDate}</th>
+                <td>${data.fcstTime}</td>
+                <td>${data.fcstValue}</td>
+                <td>${rehData}</td>
+              </tr>`;
+            });
+            target.innerHTML = tableData;
+          })
+          .catch((error) => {
+            console.log(error);
+            showMessage(error);
           });
-          target.innerHTML = tableData;
-        });
+      }
+
+      // 인포창 띄우기 함수
+      const alertBox = document.querySelector('.alert');
+      
+      function showMessage(msg){
+        alertBox.textContent = msg;
+        alertBox.classList.add('active');
+      }
     </script>
   </body>
 </html>
