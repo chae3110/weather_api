@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ES6</title>
+</head>
+
+<body>
+    <h1>ECMAScript 6</h1>
+    <h2>Template Literal</h2>
+    <pre>
+        ` 안에서 변수는 ${변수명} `
+    </pre>
+    <script>
+        var str1 = 'hello';
+        var str2 = 'world';
+        var str3 = str1 + " " + str2;
+        var str4 = `${str1} ${str2}`;
+        console.log(str4);
+
+        var days =  26;
+        var total = 91;
+        /* 이 과정은 총 91일 중에서 오늘은 26일차이고 진행률은 ??%이며 ??일 남았다. */
+        var msg = ''
+        document.write('이 괴정은 총 ' + total + '일 중에서 오늘은 ' + days + '일차이고 진행률은 ' + Math.floor((days / total) * 100) +'%이며 ' + (total - days) + '일 남았다.');
+        var msg = `이 과정은 총 ${total}일 중에서 오늘은 ${days}일차이고 진행률은 ${Math.floor((days/total)*100)}%이며 ${total - days}일 남았다.`
+        document.write(msg);
+    </script>
+    <h2>var vs. let</h2>
+    <script>
+        var i = 10; // 초기화, 초기값 설정
+        {
+            i = 20; // 초기화
+        }
+        console.log(i); // 예상 10, 결과 20
+
+        let x = 10;
+        {
+            let x = 20; // 초기화
+        }
+        console.log(x); // 결과 10
+    </script>
+
+    <h2>const</h2>
+    <pre>
+        상수 = 항상 같은 값
+    </pre>
+    <script>
+        const y = 10;
+        // y = 20; 재할당 불가
+    </script>
+    <hr>
+    <h2>const 변수 값의 수정</h2>
+    <script>
+        const st = {
+            kor:100,
+            eng:90
+        };
+        /* 상수에 할당한 객체, 재할당 불가 
+        st = {
+            kor:90, 
+            eng:100
+        } 
+        */
+       st.kor = 99; // 값의 일부는 변경 가능
+    </script>
+    <h2>const 변수 재할당</h2>
+    <script>
+        // 객체 property 추가 
+        st.math = 80;
+    </script>
+    <h2>Arrow function 화살표 함수</h2>
+    <pre>
+        function add(){
+
+        } // 화살표 함수로 변경 불가
+
+        var add = function(){};
+        임의 함수만 화살표 함수로 변경할 수 있다.
+
+        function(){} -> ()=>{}
+    </pre>
+    <script>
+
+    </script>
+    <hr>
+    <script>
+        // 1 기존 문법
+        let add = function(a, b){
+            return a + b;
+        }
+        let add2 = (a, b) => {
+            return a + b;
+        }
+        // 2 매개변수가 하나일 때는 괄호 생략 가능
+        let multifly = (x)=>{
+            return x * 2;
+        };
+        let multifly2 = x=>{
+            return x * 2;
+        };
+        // 3 함수내에서 바로 리턴만 있을 때 중괄호 생략 가능
+        let multifly3 = x => x * 2;
+    </script>
+    <h2>Spread Operator 전개 연산자</h2>
+    <script>
+        let arr1 = [1, 2, 3];
+        let arr2 = [4, 5, 6];
+        let arr3 = arr1.concat(arr2);
+        console.log(arr3);
+        let arr4 = [...arr1, ...arr2];
+        console.log(arr4);
+    </script>
+
+</body>
+
+</html>

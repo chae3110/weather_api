@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>open weather map</title>
+  </head>
+  <body>
+    <h1>다낭시</h1>
+    <h2>현재 날씨 : <span id="cweather"></span></h2>
+    <h3>날씨 설명 : <span id="wdesc"></span></h3>
+    <h3>습도  : <span id="chum"></span></h3>
+    <h3>풍속  : <span id="cwindspeed"></span></h3>
+    <img id="icon" src="https://openweathermap.org/payload/api/media/file/02d.png" alt="">
+    <script>
+      const cweather = document.querySelector('#cweather');
+      const wdesc = document.querySelector('#wdesc');
+      const chum = document.querySelector('#chum');
+      const cwindSpeed = document.querySelector('#cwindspeed');
+      const icon = document.querySelector('#icon');
+      fetch('https://api.openweathermap.org/data/2.5/weather?id=1583992&appid=026cef34f82e50fc74bef57827709599&units=metric')
+      .then(res=>
+        res.json() // json 데이터 -> object 변환
+      )
+      .then(result=>{
+        let imgURL = `https://openweathermap.org/payload/api/media/file/${result.weather[0].icon}.png`;
+        cweather.innerText = result.weather[0].main;
+        wdesc.innerText = result.weather[0].description;
+        chum.innerText = result.main.humidity;
+        cwindSpeed.innerText = result.wind.speed;
+        icon.setAttribute('src', imgURL);
+      });
+    </script>
+  </body>
+</html>
