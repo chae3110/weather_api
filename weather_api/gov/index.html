@@ -17,6 +17,7 @@
       <table class="table table-hover">
         <thead>
           <tr>
+            <th scope="col">발표일자</th>
             <th scope="col">일시</th>
             <th scope="col">온도</th>
             <th scope="col">습도</th>
@@ -35,7 +36,7 @@
     <script>
       const target = document.querySelector("#target");
       fetch(
-        "https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/getUltraSrtFcst?serviceKey=6311185d010cdbbbf502155266ea8919e318feff479c3bb255aaa5da51bcb609&pageNo=1&numOfRows=1000&dataType=JSON&base_date=20260522&base_time=0630&nx=55&ny=127",
+        "https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/getVilageFcst?serviceKey=6311185d010cdbbbf502155266ea8919e318feff479c3bb255aaa5da51bcb609&pageNo=1&numOfRows=1000&dataType=JSON&base_date=20260522&base_time=0500&nx=55&ny=127",
       )
         .then((res) => {
           return res.json();
@@ -44,14 +45,18 @@
         .then((result) => {
           let data = result.response.body.items.item;
           console.log(data);
-          let t1hArr = data.filter((d) => d.category === "T1H");
+          let t1hArr = data.filter((d) => d.category === "TMP");
+          let rehArr = data.filter((d) => d.category === "REH");
           console.log(t1hArr);
           let tableData = "";
-          t1hArr.forEach((data) => {
+          t1hArr.forEach((data, idx) => {
+            // 데이터가 없으면 - 
+            let rehData = rehArr[idx]?.fcstValue || '-';
             tableData += `<tr>
               <th scope=""row>${data.baseDate}</th>
               <td>${data.fcstTime}</td>
               <td>${data.fcstValue}</td>
+              <td>${rehData}</td>
             </tr>`;
           });
           target.innerHTML = tableData;
